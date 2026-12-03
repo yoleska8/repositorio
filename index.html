@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Ejecutivo de Ventas</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-header: #0f172a;
+            --bg-input: #1e293b;
+            --border-color: #e2e8f0;
+            --border-dark: #334155;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --text-light: #f8fafc;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --blue: #3b82f6;
+            --purple: #8b5cf6;
+            --amber: #f59e0b;
+            --rose: #e11d48;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 1.25rem; }
+        
+        /* Header */
+        header {
+            background-color: var(--bg-header);
+            color: var(--text-light);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand-icon {
+            background-color: var(--primary);
+            color: var(--bg-header);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .brand h1 { font-size: 1.15rem; font-weight: 700; }
+        .brand p { font-size: 0.75rem; color: #94a3b8; }
+
+        .api-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-input);
+            padding: 0.45rem 0.65rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-dark);
+            flex: 1;
+            max-width: 650px;
+        }
+        .api-bar input[type="url"] {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 0.85rem;
+            flex: 1;
+            min-width: 220px;
+            outline: none;
+        }
+        .api-bar input::placeholder { color: #94a3b8; }
+        .btn-primary {
+            background-color: var(--primary);
+            color: #022c22;
+            border: none;
+            padding: 0.45rem 0.85rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); color: white; }
+        .auto-label {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            padding-left: 0.5rem;
+            border-left: 1px solid var(--border-dark);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Alert */
+        .alert {
+            margin-top: 1rem;
+            background-color: #fffbeb;
+            border-left: 4px solid var(--amber);
+            padding: 0.85rem 1rem;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #92400e;
+        }
+        .hidden { display: none !important; }
+
+        /* Main & Cards */
+        main { padding: 1.5rem 0 3rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        /* Filters */
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1.25rem;
+        }
+        .filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+        .filter-controls select {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            outline: none;
+        }
+        .filter-controls select:focus { border-color: var(--primary); }
+        .badge {
+            background-color: #f1f5f9;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1rem;
+        }
+        .kpi-header { display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+        .kpi-value { font-size: 1.75rem; font-weight: 700; color: #0f172a; margin: 0.4rem 0 0.2rem; }
+        .kpi-sub { font-size: 0.75rem; color: #94a3b8; }
+
+        /* Charts Grid */
+        .charts-main { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+        .charts-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 900px) {
+            .charts-main, .charts-sec { grid-template-columns: 1fr; }
+        }
+        .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 1rem; color: #0f172a; }
+        .chart-box { width: 100%; min-height: 240px; display: flex; flex-direction: column; justify-content: center; }
+
+        /* Bar progress items */
+        .bar-list { display: flex; flex-direction: column; gap: 0.85rem; }
+        .bar-item-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.25rem; }
+        .bar-track { width: 100%; height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.84rem; }
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        td { padding: 0.7rem 1rem; border-bottom: 1px solid #f1f5f9; }
+        tr:hover td { background-color: #f8fafc; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.78rem; }
+        .pos { color: var(--primary-hover); font-weight: 600; }
+        .neg { color: var(--rose); font-weight: 600; }
+        .pill { background: #f1f5f9; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .spinning { display: inline-block; animation: spin 1s linear infinite; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-inner">
+        <div class="brand">
+            <div class="brand-icon">📊</div>
+            <div>
+                <h1>Monitor Comercial Andino</h1>
+                <p id="statusText">Modo Vista Previa — Ingresa la URL de tu API para actualizar</p>
+            </div>
+        </div>
+
+        <div class="api-bar">
+            <input type="url" id="apiUrlInput" placeholder="https://tu-api.com/ventas (JSON o CSV)">
+            <button class="btn-primary" onclick="saveAndFetch()">
+                <span id="refreshIcon">↻</span> Actualizar
+            </button>
+            <label class="auto-label" title="Sincronizar automáticamente cada 24 horas">
+                <input type="checkbox" id="autoUpdateCheck" onchange="toggleAutoUpdate()"> Auto (24h)
+            </label>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div id="alertBanner" class="alert hidden">
+        <span id="alertMessage"></span>
+        <button onclick="document.getElementById('alertBanner').classList.add('hidden')" style="background:none;border:none;cursor:pointer;font-weight:bold;color:inherit;">✕</button>
+    </div>
+</div>
+
+<main class="container">
+    <!-- Filtros -->
+    <section class="card filters-bar">
+        <div class="filter-controls">
+            <span style="font-size:0.78rem;font-weight:700;color:#64748b;text-transform:uppercase;">Filtros:</span>
+            <select id="filterPais" onchange="applyFilters()"><option value="ALL">Todos los Países</option></select>
+            <select id="filterCanal" onchange="applyFilters()"><option value="ALL">Todos los Canales</option></select>
+            <select id="filterCliente" onchange="applyFilters()"><option value="ALL">Todos los Clientes</option></select>
+            <label style="font-size:0.8rem;color:#475569;display:flex;align-items:center;gap:0.35rem;cursor:pointer;margin-left:0.5rem;">
+                <input type="checkbox" id="excludeOutliers" onchange="applyFilters()">
+                Excluir atípicos (&gt;500 unid.)
+            </label>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.78rem;color:#64748b;">
+            <span id="dataQualityBadge" class="badge">0 registros</span>
+            <span id="lastSyncTime">Última carga: --:--</span>
+        </div>
+    </section>
+
+    <!-- KPIs -->
+    <section class="kpi-grid">
+        <div class="card">
+            <div class="kpi-header"><span>Ingresos Netos (USD)</span><span>💵</span></div>
+            <div class="kpi-value" id="kpiIngresos">$0.00</div>
+            <div class="kpi-sub" id="kpiUnidades">0 unidades vendidas</div>
+        </div>
+        <div class="card">
+            <div class="kpi-header"><span>Pedidos Válidos</span><span>🛍️</span></div>
+            <div class="kpi-value" id="kpiPedidos">0</div>
+            <div class="kpi-sub" id="kpiDevoluciones">0 devoluciones registradas</div>
+        </div>
+        <div class="card">
+            <div class="kpi-header"><span>Ticket Promedio</span><span>🧾</span></div>
+            <div class="kpi-value" id="kpiTicket">$0.00</div>
+            <div class="kpi-sub" id="kpiDescuento">Descuento prom: 0%</div>
+        </div>
+        <div class="card">
+            <div class="kpi-header"><span>Satisfacción Cliente</span><span>⭐</span></div>
+            <div class="kpi-value" id="kpiRating">0.0 / 5</div>
+            <div class="kpi-sub" id="kpiRatingCount">Basado en 0 reseñas</div>
+        </div>
+    </section>
+
+    <!-- Gráficos Principales -->
+    <section class="charts-main">
+        <div class="card">
+            <div class="card-title">Evolución Mensual de Ventas Netas (USD)</div>
+            <div class="chart-box" id="chartMensual"></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Ingresos por Producto</div>
+            <div class="chart-box" id="chartProductos"></div>
+        </div>
+    </section>
+
+    <!-- Gráficos Secundarios -->
+    <section class="charts-sec">
+        <div class="card">
+            <div class="card-title">Distribución por País</div>
+            <div class="chart-box" id="chartPaises"></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Desempeño por Canal</div>
+            <div class="chart-box" id="chartCanales"></div>
+        </div>
+    </section>
+
+    <!-- Tabla -->
+    <section class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:1.1rem 1.25rem;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;">
+            <span class="card-title" style="margin:0;">Últimos Movimientos Registrados</span>
+            <span style="font-size:0.75rem;color:#64748b;">Mostrando los 15 más recientes</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha</th>
+                        <th>País / Ciudad</th>
+                        <th>Canal</th>
+                        <th>Producto</th>
+                        <th>Cliente</th>
+                        <th class="text-right">Cant.</th>
+                        <th class="text-right">Total USD</th>
+                        <th class="text-center">Calif.</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPedidos"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    let rawCleanData = [];
+    let autoUpdateTimer = null;
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+    const SAMPLE_CSV = `pedido_id,fecha,pais,ciudad,canal,producto,tipo_cliente,cantidad,precio_unit_usd,descuento_pct,total_usd,calificacion
+SDA-1001,2026-01-01,Chile,Santiago,WhatsApp,Pack oficina 12 unid.,Empresa,3,48.0,5,136.8,
+SDA-1002,2026-01-02,Perú,Lima,Distribuidor,Aguaymanto deshidratado 100 g,Persona,3,4.5,0,13.5,4
+SDA-1004,2026-01-03,Perú,Lima,Distribuidor,Pack oficina 12 unid.,Empresa,3,48.0,10,129.6,4
+SDA-1054,2026-01-29,Perú,Arequipa,Distribuidor,Pack oficina 12 unid.,Empresa,3,48.0,0,144.0,4
+SDA-1093,2026-02-19,Perú,Lima,WhatsApp,Aguaymanto deshidratado 100 g,Empresa,15,4.5,10,60.75,5
+SDA-1111,2026-03-02,México,Ciudad de México,WhatsApp,Pack oficina 12 unid.,Empresa,2,48.0,0,96.0,4
+SDA-1135,2026-03-15,México,Guadalajara,Tienda online,Pack oficina 12 unid.,Empresa,3,48.0,10,129.6,
+SDA-1195,2026-04-14,Perú,Arequipa,WhatsApp,Pack oficina 12 unid.,Empresa,3,48.0,0,144.0,3
+SDA-1240,2026-05-10,Perú,Lima,Distribuidor,Pack oficina 12 unid.,Empresa,3,48.0,0,144.0,4
+SDA-1270,2026-05-25,Perú,Arequipa,WhatsApp,Trail mix andino 150 g,Empresa,13,6.9,0,89.7,5
+SDA-1306,2026-06-11,México,Guadalajara,Distribuidor,Pack oficina 12 unid.,Empresa,3,48.0,0,144.0,
+SDA-1366,2026-07-10,Perú,Arequipa,Distribuidor,Trail mix andino 150 g,Empresa,15,6.9,0,103.5,5
+SDA-1442,2026-08-14,Perú,Arequipa,WhatsApp,Trail mix andino 150 g,Persona,2,6.9,5,13.11,4
+SDA-1442-D,2026-08-14,Perú,Arequipa,WhatsApp,Trail mix andino 150 g,Persona,-2,6.9,5,-13.11,
+SDA-1484,2026-09-04,Chile,Santiago,WhatsApp,Pack oficina 12 unid.,Empresa,3,48.0,0,144.0,
+SDA-1599,2026-10-22,Chile,Santiago,WhatsApp,Trail mix andino 150 g,Empresa,14,6.9,0,96.6,5
+SDA-1624,2026-10-31,Perú,Arequipa,WhatsApp,Trail mix andino 150 g,Empresa,11,6.9,5,72.11,5`;
+
+    function parseCSV(text) {
+        const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+        if (lines.length < 2) return [];
+        const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+        return lines.slice(1).map(line => {
+            const values = line.split(',');
+            const obj = {};
+            headers.forEach((h, i) => {
+                obj[h] = (values[i] || '').trim().replace(/^"|"$/g, '');
+            });
+            return obj;
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedUrl = localStorage.getItem('dashboard_api_url');
+        const autoUpdate = localStorage.getItem('dashboard_auto_update') === 'true';
+        document.getElementById('autoUpdateCheck').checked = autoUpdate;
+
+        if (savedUrl) {
+            document.getElementById('apiUrlInput').value = savedUrl;
+            fetchFromApi(savedUrl);
+        } else {
+            processData(parseCSV(SAMPLE_CSV), true);
+        }
+        if (autoUpdate) startDailyTimer();
+    });
+
+    function saveAndFetch() {
+        const url = document.getElementById('apiUrlInput').value.trim();
+        if (!url) {
+            showAlert('Introduce una URL válida de tu API (JSON o CSV).');
+            return;
+        }
+        localStorage.setItem('dashboard_api_url', url);
+        fetchFromApi(url);
+    }
+
+    function toggleAutoUpdate() {
+        const isChecked = document.getElementById('autoUpdateCheck').checked;
+        localStorage.setItem('dashboard_auto_update', isChecked);
+        if (isChecked) {
+            startDailyTimer();
+            showAlert('Auto-actualización diaria activada (cada 24 horas).');
+        } else {
+            clearInterval(autoUpdateTimer);
+        }
+    }
+
+    function startDailyTimer() {
+        clearInterval(autoUpdateTimer);
+        autoUpdateTimer = setInterval(() => {
+            const url = localStorage.getItem('dashboard_api_url');
+            if (url) fetchFromApi(url);
+        }, ONE_DAY_MS);
+    }
+
+    async function fetchFromApi(url) {
+        const icon = document.getElementById('refreshIcon');
+        const statusText = document.getElementById('statusText');
+        icon.classList.add('spinning');
+        statusText.textContent = 'Sincronizando datos con la API...';
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const textData = await response.text();
+            let parsedRows = [];
+
+            if (textData.trim().startsWith('[') || textData.trim().startsWith('{')) {
+                const json = JSON.parse(textData);
+                parsedRows = Array.isArray(json) ? json : (json.data || json.results || json.items || []);
+            } else {
+                parsedRows = parseCSV(textData);
+            }
+
+            if (!parsedRows || parsedRows.length === 0) throw new Error('Sin registros disponibles');
+
+            localStorage.setItem('dashboard_last_fetch', Date.now().toString());
+            processData(parsedRows, false);
+            document.getElementById('alertBanner').classList.add('hidden');
+        } catch (error) {
+            showAlert(`Error al conectar con la API: ${error.message}. Verifica que la URL sea pública y permita CORS.`);
+            statusText.textContent = 'Error de conexión con API';
+        } finally {
+            icon.classList.remove('spinning');
+        }
+    }
+
+    function processData(rows, isDemo) {
+        const seenIds = new Set();
+        let duplicatesRemoved = 0;
+
+        const normalizeCountry = (c) => {
+            if (!c) return 'Sin especificar';
+            const clean = String(c).trim().toLowerCase();
+            if (clean === 'cl' || clean === 'chile') return 'Chile';
+            if (clean === 'mexico' || clean === 'méxico') return 'México';
+            if (clean === 'peru' || clean === 'perú') return 'Perú';
+            return String(c).trim();
+        };
+
+        rawCleanData = [];
+        rows.forEach(row => {
+            const id = String(row.pedido_id || '').trim();
+            if (!id) return;
+            if (seenIds.has(id)) {
+                duplicatesRemoved++;
+                return;
+            }
+            seenIds.add(id);
+
+            rawCleanData.push({
+                pedido_id: id,
+                fecha: String(row.fecha || '').trim(),
+                pais: normalizeCountry(row.pais),
+                ciudad: String(row.ciudad || 'Sin especificar').trim(),
+                canal: (row.canal && String(row.canal).trim() !== '') ? String(row.canal).trim() : 'No especificado',
+                producto: String(row.producto || 'Otro').trim(),
+                tipo_cliente: String(row.tipo_cliente || 'Otro').trim(),
+                cantidad: parseFloat(row.cantidad) || 0,
+                precio_unit_usd: parseFloat(row.precio_unit_usd) || 0,
+                descuento_pct: parseFloat(row.descuento_pct) || 0,
+                total_usd: parseFloat(row.total_usd) || 0,
+                calificacion: (row.calificacion !== '' && row.calificacion != null) ? parseFloat(row.calificacion) : null
+            });
+        });
+
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('lastSyncTime').textContent = `Última carga: ${now}`;
+        document.getElementById('dataQualityBadge').textContent =
+            `${rawCleanData.length} registros válidos` + (duplicatesRemoved > 0 ? ` (${duplicatesRemoved} duplicados omitidos)` : '');
+
+        document.getElementById('statusText').textContent = isDemo
+            ? 'Modo Vista Previa — Ingresa tu URL de API arriba para conectar datos reales'
+            : 'Conectado a API en vivo • Datos normalizados';
+
+        populateFilters();
+        applyFilters();
+    }
+
+    function populateFilters() {
+        const fillSelect = (id, values, defaultLabel) => {
+            const select = document.getElementById(id);
+            const currentVal = select.value;
+            select.innerHTML = `<option value="ALL">${defaultLabel}</option>`;
+            [...new Set(values)].sort().forEach(val => {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val;
+                select.appendChild(opt);
+            });
+            if ([...select.options].some(o => o.value === currentVal)) select.value = currentVal;
+        };
+
+        fillSelect('filterPais', rawCleanData.map(d => d.pais), 'Todos los Países');
+        fillSelect('filterCanal', rawCleanData.map(d => d.canal), 'Todos los Canales');
+        fillSelect('filterCliente', rawCleanData.map(d => d.tipo_cliente), 'Todos los Clientes');
+    }
+
+    function applyFilters() {
+        const pais = document.getElementById('filterPais').value;
+        const canal = document.getElementById('filterCanal').value;
+        const cliente = document.getElementById('filterCliente').value;
+        const excludeOutliers = document.getElementById('excludeOutliers').checked;
+
+        const filtered = rawCleanData.filter(d => {
+            if (pais !== 'ALL' && d.pais !== pais) return false;
+            if (canal !== 'ALL' && d.canal !== canal) return false;
+            if (cliente !== 'ALL' && d.tipo_cliente !== cliente) return false;
+            if (excludeOutliers && Math.abs(d.cantidad) > 500) return false;
+            return true;
+        });
+
+        updateKPIs(filtered);
+        updateCharts(filtered);
+        updateTable(filtered);
+    }
+
+    function updateKPIs(data) {
+        const totalIngresos = data.reduce((acc, d) => acc + d.total_usd, 0);
+        const totalUnidades = data.reduce((acc, d) => acc + d.cantidad, 0);
+        const devoluciones = data.filter(d => d.cantidad < 0 || d.pedido_id.endsWith('-D')).length;
+        const pedidosPositivos = data.filter(d => d.cantidad > 0 && !d.pedido_id.endsWith('-D'));
+        const ticketPromedio = pedidosPositivos.length > 0 ? (totalIngresos / pedidosPositivos.length) : 0;
+        const descPromedio = data.length > 0 ? (data.reduce((acc, d) => acc + d.descuento_pct, 0) / data.length) : 0;
+
+        const calificados = data.filter(d => d.calificacion !== null && !isNaN(d.calificacion));
+        const ratingPromedio = calificados.length > 0
+            ? (calificados.reduce((acc, d) => acc + d.calificacion, 0) / calificados.length)
+            : 0;
+
+        document.getElementById('kpiIngresos').textContent = `$${totalIngresos.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById('kpiUnidades').textContent = `${totalUnidades.toLocaleString('en-US')} unidades netas`;
+        document.getElementById('kpiPedidos').textContent = pedidosPositivos.length.toLocaleString('en-US');
+        document.getElementById('kpiDevoluciones').textContent = `${devoluciones} devoluciones registradas`;
+        document.getElementById('kpiTicket').textContent = `$${ticketPromedio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById('kpiDescuento').textContent = `Descuento prom: ${descPromedio.toFixed(1)}%`;
+        document.getElementById('kpiRating').textContent = `${ratingPromedio.toFixed(2)} / 5`;
+        document.getElementById('kpiRatingCount').textContent = `Basado en ${calificados.length} calificaciones`;
+    }
+
+    function renderHorizontalBars(containerId, entries, color) {
+        const container = document.getElementById(containerId);
+        if (entries.length === 0) {
+            container.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;">Sin datos para mostrar</p>';
+            return;
+        }
+        const total = entries.reduce((sum, e) => sum + Math.max(0, e[1]), 0) || 1;
+        const maxVal = Math.max(...entries.map(e => e[1]), 1);
+
+        container.innerHTML = `<div class="bar-list">` + entries.map(([label, val]) => {
+            const pctWidth = Math.max(2, (val / maxVal) * 100);
+            const pctShare = ((val / total) * 100).toFixed(1);
+            return `
+                <div>
+                    <div class="bar-item-head">
+                        <span style="font-weight:500;">${label}</span>
+                        <span style="font-weight:600;color:#0f172a;">$${val.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} <span style="color:#64748b;font-weight:400;">(${pctShare}%)</span></span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width:${pctWidth}%;background:${color};"></div>
+                    </div>
+                </div>
+            `;
+        }).join('') + `</div>`;
+    }
+
+    function renderMonthlySVG(containerId, entries) {
+        const container = document.getElementById(containerId);
+        if (entries.length === 0) {
+            container.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;">Sin datos mensuales</p>';
+            return;
+        }
+        const w = 640, h = 230, padL = 55, padR = 20, padT = 20, padB = 35;
+        const chartW = w - padL - padR;
+        const chartH = h - padT - padB;
+        const maxVal = Math.max(...entries.map(e => e[1]), 10);
+
+        const points = entries.map((e, i) => {
+            const x = padL + (entries.length === 1 ? chartW / 2 : (i / (entries.length - 1)) * chartW);
+            const y = padT + chartH - ((Math.max(0, e[1]) / maxVal) * chartH);
+            return { x, y, label: e[0], val: e[1] };
+        });
+
+        const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaD = `${pathD} L ${points[points.length - 1].x.toFixed(1)} ${padT + chartH} L ${points[0].x.toFixed(1)} ${padT + chartH} Z`;
+
+        const gridLines = [0, 0.5, 1].map(ratio => {
+            const y = padT + chartH - (ratio * chartH);
+            const valLabel = `$${Math.round(maxVal * ratio).toLocaleString('en-US')}`;
+            return `
+                <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4" />
+                <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${valLabel}</text>
+            `;
+        }).join('');
+
+        const dotsAndLabels = points.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="2">
+                <title>${p.label}: $${p.val.toFixed(2)}</title>
+            </circle>
+            <text x="${p.x}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#64748b">${p.label}</text>
+        `).join('');
+
+        container.innerHTML = `
+            <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;overflow:visible;">
+                ${gridLines}
+                <path d="${areaD}" fill="rgba(16, 185, 129, 0.12)" />
+                <path d="${pathD}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                ${dotsAndLabels}
+            </svg>
+        `;
+    }
+
+    function updateCharts(data) {
+        const groupSum = (arr, keyFn) => {
+            const map = {};
+            arr.forEach(item => {
+                const k = keyFn(item);
+                map[k] = (map[k] || 0) + item.total_usd;
+            });
+            return map;
+        };
+
+        const monthlyMap = groupSum(data, d => d.fecha.substring(0, 7));
+        const sortedMonths = Object.keys(monthlyMap).sort().map(m => [m, monthlyMap[m]]);
+        renderMonthlySVG('chartMensual', sortedMonths);
+
+        const prodMap = groupSum(data, d => d.producto);
+        renderHorizontalBars('chartProductos', Object.entries(prodMap).sort((a, b) => b[1] - a[1]), '#10b981');
+
+        const countryMap = groupSum(data, d => d.pais);
+        renderHorizontalBars('chartPaises', Object.entries(countryMap).sort((a, b) => b[1] - a[1]), '#3b82f6');
+
+        const channelMap = groupSum(data, d => d.canal);
+        renderHorizontalBars('chartCanales', Object.entries(channelMap).sort((a, b) => b[1] - a[1]), '#8b5cf6');
+    }
+
+    function updateTable(data) {
+        const tbody = document.getElementById('tablaPedidos');
+        const recent = [...data].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 15);
+
+        tbody.innerHTML = recent.map(row => {
+            const isReturn = row.total_usd < 0;
+            return `
+                <tr>
+                    <td class="mono ${isReturn ? 'neg' : ''}">${row.pedido_id}</td>
+                    <td>${row.fecha}</td>
+                    <td>${row.pais} <span style="color:#94a3b8;font-size:0.75rem;">(${row.ciudad})</span></td>
+                    <td><span class="pill">${row.canal}</span></td>
+                    <td>${row.producto}</td>
+                    <td style="font-size:0.78rem;color:#475569;">${row.tipo_cliente}</td>
+                    <td class="text-right">${row.cantidad}</td>
+                    <td class="text-right ${isReturn ? 'neg' : 'pos'}">$${row.total_usd.toFixed(2)}</td>
+                    <td class="text-center">${row.calificacion ? '⭐ ' + row.calificacion : '—'}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function showAlert(msg) {
+        document.getElementById('alertMessage').textContent = msg;
+        document.getElementById('alertBanner').classList.remove('hidden');
+    }
+</script>
+</body>
+</html>
